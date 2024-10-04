@@ -1,0 +1,17 @@
+{
+  "name": "kube-credential",
+  "version": "1.0.0",
+  "description": "A full-stack microservice-based credential management system",
+  "scripts": {
+    "start": "./start-all.sh",
+    "stop": "./stop-all.sh",
+    "dev": "./start-all.sh",
+    "install-all": "cd backend/issuance-service && npm install && cd ../verification-service && npm install && cd ../../frontend && npm install",
+    "test": "cd backend/issuance-service && npm test && cd ../verification-service && npm test",
+    "build": "cd backend/issuance-service && npm run build && cd ../verification-service && npm run build && cd ../../frontend && npm run build",
+    "clean": "rm -rf backend/*/node_modules frontend/node_modules backend/*/dist frontend/dist logs"
+  },
+  "keywords": ["credential", "microservice", "kubernetes", "typescript", "react"],
+  "author": "Zupple Labs Pvt. Ltd.",
+  "license": "MIT"
+}

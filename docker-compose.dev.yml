@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  # Issuance Service (Development)
+  issuance-dev:
+    build:
+      context: ./backend/issuance-service
+      dockerfile: Dockerfile
+    container_name: kube-credential-issuance-dev
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - POD_NAME=issuance-dev-worker
+      - DB_PATH=/app/data/issuance.db
+    volumes:
+      - issuance_dev_data:/app/data
+      - ./backend/issuance-service/src:/app/src:ro
+    networks:
+      - kube-credential-network
+    command: ["npm", "run", "dev"]
+    restart: unless-stopped
+
+  # Verification Service (Development)
+  verification-dev:
+    build:
+      context: ./backend/verification-service
+      dockerfile: Dockerfile
+    container_name: kube-credential-verification-dev
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=development
+      - PORT=3002
+      - POD_NAME=verification-dev-worker
+      - DB_PATH=/app/data/verification.db
+    volumes:
+      - verification_dev_data:/app/data
+      - ./backend/verification-service/src:/app/src:ro
+    networks:
+      - kube-credential-network
+    command: ["npm", "run", "dev"]
+    restart: unless-stopped
+
+  # Frontend (Development)
+  frontend-dev:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: kube-credential-frontend-dev
+    ports:
+      - "3000:80"
+    environment:
+      - VITE_ISSUANCE_SERVICE_URL=http://localhost:3001
+      - VITE_VERIFICATION_SERVICE_URL=http://localhost:3002
+    volumes:
+      - ./frontend/src:/usr/share/nginx/html/src:ro
+    networks:
+      - kube-credential-network
+    restart: unless-stopped
+
+volumes:
+  issuance_dev_data:
+    driver: local
+  verification_dev_data:
+    driver: local
+
+networks:
+  kube-credential-network:
+    driver: bridge
